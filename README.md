@@ -1,73 +1,62 @@
-# React + TypeScript + Vite
+# react-movie
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The frontend half of a fullstack movie browser. The backend is **[Nextflix](https://github.com/Chaiwat-S-dev/Nextflix-API)**, a NestJS service that proxies TMDB and normalizes responses to camelCase. This app talks to Nextflix, never to TMDB directly.
 
-Currently, two official plugins are available:
+Built with **React 19 + TypeScript + Vite (SWC) + React Router v7**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- Browse popular movies, filter by genre
+- Search movies by title
+- Trending tab with day / week toggle
+- Movie detail page (`/movies/:id`) with backdrop, poster, tagline, runtime, rating, genres, overview
+- Favorites list persisted to `localStorage`
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+## Local development
 
-## Expanding the ESLint configuration
+Prereqs: **Node 20+**, **pnpm**, and **Nextflix** running on `http://localhost:3000`.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
+cp .env.example .env.local        # or just edit .env directly
+pnpm dev                          # http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The Nextflix backend must be running for the app to work — see [`~/my_workspace/Nextflix`](https://github.com/Chaiwat-S-dev/Nextflix-API#local-development) for setup.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Environment variables
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Variable | Required | Notes |
+|---|---|---|
+| `VITE_API_BASE_URL` | yes | Nextflix backend URL with `/api` suffix, no trailing slash |
+
+Vite only exposes vars prefixed with `VITE_` to client code. The Nextflix Bearer token does **not** belong in this app — it's held server-side by Nextflix.
+
+## Build
+
+```bash
+pnpm build       # tsc -b && vite build → dist/
+pnpm preview     # serve dist/ locally to sanity-check the production bundle
+pnpm lint        # eslint
 ```
+
+`pnpm build` runs `tsc -b` first; a build failure is often a TypeScript error rather than a bundler issue.
+
+## Deploy to Vercel
+
+1. Push the repo to GitHub (already done if you cloned this).
+2. In Vercel, import the repo. Vercel auto-detects Vite — keep the defaults (build `pnpm build`, output `dist`).
+3. Set the environment variable:
+   - **`VITE_API_BASE_URL`** = `https://nextflix-api-lake.vercel.app/api` (or your own Nextflix deployment URL with `/api` suffix)
+4. Deploy.
+
+The included `vercel.json` rewrites all paths to `/` so React Router can handle client-side routes like `/movies/603` and `/trending` without hitting Vercel's 404.
+
+## Architecture notes
+
+See [`CLAUDE.md`](./CLAUDE.md) for context on:
+
+- The Context-based favorites model and why it's not lifted to a state library
+- Why `MovieCard` wraps content in `<Link>` with a `pointer-events` swap on the favorite overlay
+- TypeScript `erasableSyntaxOnly` gotchas (no parameter properties, no enums)
+- The `react-hooks/set-state-in-effect` rule and how `MovieDetail` derives `isValidId` during render to satisfy it
