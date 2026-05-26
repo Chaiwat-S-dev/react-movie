@@ -31,8 +31,9 @@ Single-page app, two routes, no backend of our own — TMDB is the only data sou
 main.tsx              BrowserRouter wraps everything
 └── App.tsx           MovieContextProvider wraps NavBar + <Routes>
     ├── NavBar        Static links: "/" and "/favorites"
-    ├── Home          Lists popular movies; search swaps the list via TMDB /search/movie
-    └── Favorites     Reads from MovieContext; renders empty-state if list is empty
+    ├── Home          Lists popular movies; search swaps the list (Nextflix /movies/popular | /movies/search)
+    ├── Favorites     Reads from MovieContext; renders empty-state if list is empty
+    └── MovieDetail   /movies/:id — full MovieDetail entity (Nextflix /movies/:id)
 ```
 
 **State model — read this before touching state:**
@@ -50,7 +51,7 @@ If you find yourself adding a new piece of shared state, decide deliberately: lo
 - `src/types/movie.ts` — `Movie` and `MovieSearchResult` mirror Nextflix's `movie.entity.ts` (camelCase, nullable `posterPath`/`backdropPath`). If Nextflix adds a field, declare it here only when the UI actually reads it.
 - `src/vite-env.d.ts` — augments `ImportMetaEnv` so `import.meta.env.VITE_API_BASE_URL` is typed as `string`, not `string | undefined`.
 
-**Routing:** `react-router-dom` v7. Routes live in `App.tsx`. The NavBar uses `<Link>`, not `<NavLink>` — there's no active-link styling yet.
+**Routing:** `react-router-dom` v7. Routes live in `App.tsx`. The NavBar uses `<Link>`, not `<NavLink>` — there's no active-link styling yet. `MovieCard` wraps its poster+info in a `<Link to="/movies/:id">`; the favorite button is a sibling inside `.movie-overlay` which uses `pointer-events: none` so clicks pass through to the Link, with the button itself re-enabling `pointer-events: auto`. Don't restructure this without re-verifying both navigation and favorite-toggle still work.
 
 ## Conventions
 

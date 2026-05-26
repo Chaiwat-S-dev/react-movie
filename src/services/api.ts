@@ -1,4 +1,4 @@
-import type { Movie, MovieSearchResult } from '../types/movie'
+import type { Movie, MovieDetail, MovieSearchResult } from '../types/movie'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
@@ -47,6 +47,10 @@ export const searchMovies = async (query: string): Promise<Movie[]> => {
         `/movies/search?query=${encodeURIComponent(query)}`,
     )
     return data.results
+}
+
+export const getMovieById = (id: number): Promise<MovieDetail> => {
+    return request<MovieDetail>(`/movies/${id}`)
 }
 
 export { ApiError }

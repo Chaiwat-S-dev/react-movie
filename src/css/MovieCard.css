@@ -13,6 +13,14 @@
     transform: translateY(-5px);
 }
 
+.movie-card-link {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
 .movie-poster {
     position: relative;
     aspect-ratio: 2/3;
@@ -73,6 +81,8 @@
     flex-direction: column;
     justify-content: flex-end;
     padding: 1rem;
+    /* Don't intercept clicks — Link below should receive them */
+    pointer-events: none;
 }
 
 .movie-card:hover .movie-overlay {
@@ -87,6 +97,8 @@
     font-size: 1.5rem;
     padding: 0.5rem;
     background-color: rgba(0, 0, 0, 0.5);
+    border: none;
+    cursor: pointer;
     border-radius: 50%;
     width: 40px;
     height: 40px;
@@ -94,6 +106,8 @@
     align-items: center;
     justify-content: center;
     transition: background-color 0.2s;
+    /* Re-enable pointer events that the overlay disabled */
+    pointer-events: auto;
 }
 
 .favorite-btn:hover {
