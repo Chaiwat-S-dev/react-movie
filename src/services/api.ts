@@ -1,4 +1,4 @@
-import type { Movie, MovieDetail, MovieSearchResult } from '../types/movie'
+import type { Genre, Movie, MovieDetail, MovieSearchResult } from '../types/movie'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
@@ -60,6 +60,32 @@ export const getTrendingMovies = async (
 ): Promise<Movie[]> => {
     const data = await request<MovieSearchResult>(
         `/movies/trending?timeWindow=${timeWindow}`,
+    )
+    return data.results
+}
+
+export const getGenres = (): Promise<Genre[]> => {
+    return request<Genre[]>('/movies/genres')
+}
+
+export interface DiscoverParams {
+    withGenres?: string
+    sortBy?: string
+    year?: number
+    voteAverageGte?: number
+    page?: number
+}
+
+export const discoverMovies = async (params: DiscoverParams = {}): Promise<Movie[]> => {
+    const qs = new URLSearchParams()
+    if (params.withGenres) qs.set('withGenres', params.withGenres)
+    if (params.sortBy) qs.set('sortBy', params.sortBy)
+    if (params.year !== undefined) qs.set('year', String(params.year))
+    if (params.voteAverageGte !== undefined) qs.set('voteAverageGte', String(params.voteAverageGte))
+    if (params.page !== undefined) qs.set('page', String(params.page))
+    const query = qs.toString()
+    const data = await request<MovieSearchResult>(
+        `/movies${query ? `?${query}` : ''}`,
     )
     return data.results
 }

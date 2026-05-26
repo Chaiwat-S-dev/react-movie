@@ -1,31 +1,62 @@
 import MovieCard from '../components/MovieCard'
-import { useState, useEffect } from 'react'
-import { searchMovies, getPopularMovies, ApiError } from '../services/api'
+import { useEffect, useState } from 'react'
+import {
+    ApiError,
+    discoverMovies,
+    getGenres,
+    getPopularMovies,
+    searchMovies,
+} from '../services/api'
 import '../css/Home.css'
-import type { Movie } from '../types/movie'
+import type { Genre, Movie } from '../types/movie'
 
 function Home() {
     const [search, setSearch] = useState('')
     const [movies, setMovies] = useState<Movie[]>([])
+    const [genres, setGenres] = useState<Genre[]>([])
+    const [selectedGenreId, setSelectedGenreId] = useState<number | null>(null)
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(true)
 
+    // Genres are static for the session — fetch once
     useEffect(() => {
-        const fetchMovies = async () => {
+        getGenres()
+            .then(setGenres)
+            .catch((err: unknown) => {
+                console.error('Failed to load genres', err)
+            })
+    }, [])
+
+    // List source depends on selectedGenreId:
+    // - null  → popular
+    // - id    → discover with that genre
+    // Search is independent and overrides the list until next genre change.
+    useEffect(() => {
+        let cancelled = false
+        const fetchList = async () => {
+            setLoading(true)
+            setError('')
             try {
-                const popularMovies = await getPopularMovies()
-                setMovies(popularMovies)
+                const data =
+                    selectedGenreId !== null
+                        ? await discoverMovies({ withGenres: String(selectedGenreId) })
+                        : await getPopularMovies()
+                if (!cancelled) setMovies(data)
             } catch (err) {
+                if (cancelled) return
                 console.error(err)
                 setError(
                     err instanceof ApiError ? err.message : 'Failed to fetch movies',
                 )
             } finally {
-                setLoading(false)
+                if (!cancelled) setLoading(false)
             }
         }
-        fetchMovies()
-    }, [])
+        fetchList()
+        return () => {
+            cancelled = true
+        }
+    }, [selectedGenreId])
 
     const onSearch = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -34,8 +65,8 @@ function Home() {
         setLoading(true)
         setError('')
         try {
-            const searchResults = await searchMovies(search)
-            setMovies(searchResults)
+            const results = await searchMovies(search)
+            setMovies(results)
         } catch (err) {
             console.error(err)
             setError(
@@ -61,7 +92,33 @@ function Home() {
                 </button>
             </form>
 
-            <h1>Home</h1>
+            {genres.length > 0 && (
+                <div className="genre-filter" role="tablist" aria-label="Filter by genre">
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={selectedGenreId === null}
+                        className={`genre-pill ${selectedGenreId === null ? 'active' : ''}`}
+                        onClick={() => setSelectedGenreId(null)}
+                    >
+                        All
+                    </button>
+                    {genres.map((g) => (
+                        <button
+                            key={g.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={selectedGenreId === g.id}
+                            className={`genre-pill ${selectedGenreId === g.id ? 'active' : ''}`}
+                            onClick={() => setSelectedGenreId(g.id)}
+                        >
+                            {g.name}
+                        </button>
+                    ))}
+                </div>
+            )}
+
+            <h1>{selectedGenreId === null ? 'Popular' : genres.find((g) => g.id === selectedGenreId)?.name ?? 'Movies'}</h1>
             {error && <div className="error-message">{error}</div>}
             {loading ? (
                 <div className="loading">Loading...</div>
