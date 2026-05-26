@@ -53,4 +53,15 @@ export const getMovieById = (id: number): Promise<MovieDetail> => {
     return request<MovieDetail>(`/movies/${id}`)
 }
 
+export type TrendingTimeWindow = 'day' | 'week'
+
+export const getTrendingMovies = async (
+    timeWindow: TrendingTimeWindow = 'day',
+): Promise<Movie[]> => {
+    const data = await request<MovieSearchResult>(
+        `/movies/trending?timeWindow=${timeWindow}`,
+    )
+    return data.results
+}
+
 export { ApiError }

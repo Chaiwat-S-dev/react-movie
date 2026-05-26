@@ -1,0 +1,47 @@
+.trending {
+    padding: 1rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.trending-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.trending-header h1 {
+    margin: 0;
+    color: #fff;
+}
+
+.time-window-toggle {
+    display: inline-flex;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 0.25rem;
+}
+
+.time-window-toggle button {
+    background: transparent;
+    border: none;
+    color: #aaa;
+    padding: 0.45rem 1.1rem;
+    font-size: 0.9rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.time-window-toggle button:hover {
+    color: #fff;
+}
+
+.time-window-toggle button.active {
+    background-color: #ff4757;
+    color: #fff;
+}
