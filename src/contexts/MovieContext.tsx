@@ -15,16 +15,14 @@ const MovieContext = createContext<MovieContextType>({
     isFavorite: () => false
 })
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useMovieContext = () => useContext(MovieContext)
 
 export const MovieContextProvider = ({ children }: { children: React.ReactNode }) => {
-    const [favorites, setFavorites] = useState<Movie[]>([])
-    useEffect(() => {
-        const storedFavorites = localStorage.getItem('favorites')
-        if (storedFavorites) {
-            setFavorites(JSON.parse(storedFavorites))
-        }
-    }, [])
+    const [favorites, setFavorites] = useState<Movie[]>(() => {
+        const stored = localStorage.getItem('favorites')
+        return stored ? (JSON.parse(stored) as Movie[]) : []
+    })
 
     useEffect(() => {
         localStorage.setItem('favorites', JSON.stringify(favorites))

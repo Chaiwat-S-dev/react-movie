@@ -1,6 +1,6 @@
 import MovieCard from '../components/MovieCard'
 import { useState, useEffect } from 'react'
-import { searchMovies, getPopularMovies } from '../services/api'
+import { searchMovies, getPopularMovies, ApiError } from '../services/api'
 import '../css/Home.css'
 import type { Movie } from '../types/movie'
 
@@ -8,16 +8,18 @@ function Home() {
     const [search, setSearch] = useState('')
     const [movies, setMovies] = useState<Movie[]>([])
     const [error, setError] = useState('')
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
         const fetchMovies = async () => {
             try {
                 const popularMovies = await getPopularMovies()
                 setMovies(popularMovies)
-            } catch (error) {
-                console.log(error)
-                setError('Failed to fetch movies')
+            } catch (err) {
+                console.error(err)
+                setError(
+                    err instanceof ApiError ? err.message : 'Failed to fetch movies',
+                )
             } finally {
                 setLoading(false)
             }
@@ -30,15 +32,17 @@ function Home() {
         if (search.trim() === '') return
         if (loading) return
         setLoading(true)
+        setError('')
         try {
             const searchResults = await searchMovies(search)
             setMovies(searchResults)
-        } catch (error) {
-            console.log(error)
-            setError('Failed to search movies')
+        } catch (err) {
+            console.error(err)
+            setError(
+                err instanceof ApiError ? err.message : 'Failed to search movies',
+            )
         } finally {
             setLoading(false)
-            setSearch('')
         }
     }
 
@@ -50,8 +54,11 @@ function Home() {
                     placeholder="Search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="search-input" />
-                <button type="submit" className="search-button">Search</button>
+                    className="search-input"
+                />
+                <button type="submit" className="search-button">
+                    Search
+                </button>
             </form>
 
             <h1>Home</h1>
@@ -60,8 +67,8 @@ function Home() {
                 <div className="loading">Loading...</div>
             ) : (
                 <div className="movies-grid">
-                    {movies.map((movie: Movie) => (
-                        (movie.title.toLowerCase().includes(search.toLowerCase()) && <MovieCard movie={movie} key={movie.title} />)
+                    {movies.map((movie) => (
+                        <MovieCard movie={movie} key={movie.id} />
                     ))}
                 </div>
             )}

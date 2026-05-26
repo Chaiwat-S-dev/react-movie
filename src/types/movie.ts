@@ -1,16 +1,23 @@
 export interface Movie {
-    adult: boolean;
-    backdrop_path: string;
-    genre_ids: number[];
     id: number;
-    original_language: string;
-    original_title: string;
-    overview: string;
-    popularity: number;
-    poster_path: string;
-    release_date: string;
     title: string;
+    overview: string;
+    releaseDate: string;
+    posterPath: string | null;
+    backdropPath: string | null;
+    voteAverage: number;
+    voteCount: number;
+    popularity: number;
+    originalLanguage: string;
+    originalTitle: string;
+    genreIds: number[];
+    adult: boolean;
     video: boolean;
-    vote_average: number;
-    vote_count: number;
+}
+
+export interface MovieSearchResult {
+    page: number;
+    results: Movie[];
+    totalPages: number;
+    totalResults: number;
 }

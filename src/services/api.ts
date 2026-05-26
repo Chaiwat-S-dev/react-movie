@@ -1,26 +1,52 @@
-const API_KEY = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJlNWYzZTRhYjZmMTMyZTA5NTVlYWNjYzU2NDBmMGM3YyIsIm5iZiI6MTc2NzA2ODQ0OS4xNjYwMDAxLCJzdWIiOiI2OTUzNTMyMTFjMzMwMGVmZmNjMzgxZjkiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.ikwpRyAhlWel4Egmd5NFATW3C0jlN0aIPfmp-TPQmEw'
-const BASE_URL = 'https://api.themoviedb.org/3'
+import type { Movie, MovieSearchResult } from '../types/movie'
 
-export const getPopularMovies = async () => {
-    const response = await fetch(`${BASE_URL}/movie/popular`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${API_KEY}`
-        }
+const BASE_URL = import.meta.env.VITE_API_BASE_URL
+
+interface ApiErrorBody {
+    message?: string
+    errorCode?: string
+    statusCode?: number
+}
+
+class ApiError extends Error {
+    readonly status: number
+    readonly errorCode?: string
+
+    constructor(message: string, status: number, errorCode?: string) {
+        super(message)
+        this.name = 'ApiError'
+        this.status = status
+        this.errorCode = errorCode
+    }
+}
+
+async function request<T>(path: string): Promise<T> {
+    const response = await fetch(`${BASE_URL}${path}`, {
+        headers: { 'Content-Type': 'application/json' },
     })
-    const data = await response.json()
+
+    if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as ApiErrorBody
+        throw new ApiError(
+            body.message ?? `Request failed with status ${response.status}`,
+            response.status,
+            body.errorCode,
+        )
+    }
+
+    return response.json() as Promise<T>
+}
+
+export const getPopularMovies = async (): Promise<Movie[]> => {
+    const data = await request<MovieSearchResult>('/movies/popular')
     return data.results
 }
 
-export const searchMovies = async (query: string) => {
-    const response = await fetch(`${BASE_URL}/search/movie?query=${encodeURIComponent(query)}`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${API_KEY}`
-        }
-    })
-    const data = await response.json()
+export const searchMovies = async (query: string): Promise<Movie[]> => {
+    const data = await request<MovieSearchResult>(
+        `/movies/search?query=${encodeURIComponent(query)}`,
+    )
     return data.results
 }
+
+export { ApiError }
